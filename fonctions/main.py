@@ -11,7 +11,10 @@ import argparse
 import csv
 import os
 
+import numpy as np
+
 import config
+import fitness as fit
 import ga
 import laminate as lam
 import plots
@@ -28,10 +31,23 @@ os.makedirs(out_dir, exist_ok=True)
 # --- Pli : souplesse S et rigidité réduite Q ---
 Q = lam.ply_stiffness(lam.ply_compliance(config.E1, config.E2, config.NU12, config.G12))
 
+# --- Codage d'un angle : 8 bits, codes 0..179 -> angles -89°..+90° (codes 180..255 rejetés) ---
+BITS_PER_ANGLE = 8
+N_ANGLES = 180
+ANGLE_MIN = -89
+
+
+def evaluate(codes):
+    """Codes (N, 20) -> coût Phi de chaque empilement."""
+    return np.array([fit.cost(ANGLE_MIN + ind, Q, config.T_PLY) for ind in codes])
+
+
 # --- Algorithme génétique ---
-best_angles, best_cost, history = ga.run_ga(
-    Q, config.T_PLY, config.N_PLIES, config.POP_SIZE, config.N_GENERATIONS,
-    config.P_CROSSOVER, config.P_MUTATION, config.SELECTION_PRESSURE, seed)
+best_codes, best_cost, history = ga.run_ga(
+    evaluate, config.N_PLIES, BITS_PER_ANGLE, N_ANGLES, config.POP_SIZE,
+    config.N_GENERATIONS, config.P_CROSSOVER, config.P_MUTATION,
+    config.SELECTION_PRESSURE, seed)
+best_angles = ANGLE_MIN + best_codes
 
 # --- Statistiques de la population (une ligne par génération) ---
 with open(os.path.join(out_dir, "ga_statistics.csv"), "w", newline="", encoding="utf-8-sig") as f:
