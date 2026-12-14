@@ -18,9 +18,10 @@ symétries élastiques demandées, exprimées avec la méthode polaire de G. Ver
 | `laminate.py` | S, Q, Q(δ), puis A\*, B\*, D\*, C\* (voie cartésienne) |
 | `polar.py` | paramètres polaires, norme, composante L11(θ) |
 | `fitness.py` | fonction de coût Φ1 + Φ4 + Φ9 et fitness |
-| `ga.py` | codage sur 8 bits (codes invalides rejetés), sélection, croisement, mutation, élitisme |
+| `ga.py` | AG à codage binaire (codes invalides rejetés), sélection, croisement, mutation, élitisme |
 | `plots.py` | courbe de convergence et diagrammes polaires (PNG) |
-| `main.py` | lance le calcul et écrit les résultats |
+| `main.py` | lance le calcul sur le stratifié et écrit les résultats |
+| `benchmark.py` | teste l'AG sur Rastrigin (n = 10), Sphere (n = 10) et Beale |
 
 ## Utilisation
 
@@ -32,6 +33,9 @@ py -3.12 -m venv .venv
 cd fonctions
 ../.venv/Scripts/python main.py --seed 1
 ```
+
+`../.venv/Scripts/python benchmark.py` lance les trois fonctions benchmark
+(résultats dans `results/benchmark/`).
 
 Résultats dans `results/seed_<graine>/` (non versionné) : `ga_statistics.csv`,
 `convergence.png`, `polar_diagrams.png`.
